@@ -1,0 +1,432 @@
+html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OwindShop | Tienda Online</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafb;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .product-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="text-gray-800 pb-24">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="items-center">
+                    
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold leading-tight">Shopee online</h1>
+                    <p class="text-xs text-green-600 font-medium flex items-center">
+                    </p>
+                </div>
+            </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-2xl mx-auto px-4 pt-6">
+
+        <!-- Search Bar -->
+        <div class="relative mb-6">
+            <input type="text" id="searchInput" placeholder="Buscar productos..." 
+                class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition bg-white shadow-sm text-sm">
+            <i class="fas fa-search absolute left-4 top-3.5 text-gray-400"></i>
+        </div>
+            <div class="absolute -top-10 -right-10 w-32 h-32 bg-white opacity-10 rounded-full"></div>
+            <div class="absolute top-10 -left-10 w-20 h-20 bg-blue-500 opacity-20 rounded-full"></div>
+        </div>
+
+        <!-- Categories -->
+        <div class="flex space-x-2 overflow-x-auto hide-scrollbar mb-6 pb-2">
+            <button onclick="filterCategory('all')" class="cat-btn bg-black text-white px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap transition shadow-sm" data-cat="all">Todos</button>
+            <button onclick="filterCategory('Pantalones')" class="cat-btn bg-white text-gray-600 border border-gray-200 px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap hover:bg-gray-50 transition" data-cat="Pantalones">Pantalones</button>
+            <button onclick="filterCategory('Short')" class="cat-btn bg-white text-gray-600 border border-gray-200 px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap hover:bg-gray-50 transition" data-cat="Short">Short</button>
+            <button onclick="filterCategory('Camisetas')" class="cat-btn bg-white text-gray-600 border border-gray-200 px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap hover:bg-gray-50 transition" data-cat="Camisetas">Camisetas</button>
+            <button onclick="filterCategory('Zapatillas')" class="cat-btn bg-white text-gray-600 border border-gray-200 px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap hover:bg-gray-50 transition" data-cat="Zapatillas">Zapatillas</button>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-2 gap-4">
+            <!-- JS injects content here -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-12">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
+                <i class="fas fa-search text-gray-400 text-xl"></i>
+            </div>
+            <p class="text-gray-500 font-medium">No hay productos aquí.</p>
+        </div>
+
+    </main>
+
+    <!-- Floating Cart Bar -->
+    <div id="cartBar" class="fixed bottom-4 left-4 right-4 max-w-2xl mx-auto bg-black text-white rounded-2xl shadow-2xl transform translate-y-24 transition-transform duration-300 z-50 cursor-pointer" onclick="toggleCartModal()">
+        <div class="flex justify-between items-center p-4">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white text-black w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm" id="cartCount">0</div>
+                <div class="text-sm font-medium">Ver Carrito</div>
+            </div>
+            <div class="font-bold text-lg" id="cartTotal">$0.00</div>
+        </div>
+    </div>
+
+    <!-- Cart Modal -->
+    <div id="cartModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden opacity-0 transition-opacity duration-300 flex items-end sm:items-center justify-center">
+        <div class="bg-white w-full max-w-md h-[85vh] sm:h-auto sm:rounded-2xl rounded-t-2xl shadow-2xl flex flex-col transform translate-y-full transition-transform duration-300" id="cartContent">
+            
+            <div class="p-4 border-b border-gray-100 flex justify-between items-center">
+                <h2 class="text-lg font-bold">Carrito de Compras</h2>
+                <button onclick="toggleCartModal()" class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition">
+                    <i class="fas fa-times text-gray-600"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-4" id="cartItemsContainer">
+                <div class="text-center text-gray-400 py-10">
+                    <i class="fas fa-shopping-basket text-4xl mb-3 opacity-20"></i>
+                    <p>Tu carrito está vacío</p>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-2xl">
+                <div class="flex justify-between mb-4 text-sm">
+                    <span class="text-gray-600">Total</span>
+                    <span class="font-bold text-xl" id="modalTotal">$0.00</span>
+                </div>
+                <button onclick="checkout()" class="w-full bg-black text-white py-3.5 rounded-xl font-bold hover:bg-gray-900 transition flex justify-center items-center space-x-2">
+                    <span>Ir a Pagar</span>
+                    <i class="fas fa-arrow-right text-xs"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed top-4 left-1/2 transform -translate-x-1/2 bg-black text-white px-6 py-3 rounded-full shadow-lg z-50 flex items-center space-x-2 transition-all duration-300 opacity-0 -translate-y-10 pointer-events-none">
+        <i class="fas fa-check-circle text-green-400"></i>
+        <span class="text-sm font-medium">Añadido al Carrito</span>
+    </div>
+
+    <script>
+        // --- DATA ---
+        // Se ha verificado cuidadosamente la sintaxis de este array para evitar errores.
+        const products = [
+            {
+                id: 1,
+                title: "Y2K Brooklyn Xpress Denim Short Azul",
+                price: 25.00,
+                category: "Short",
+                image: "https://vintagato.com/cdn/shop/files/D69771D2-DAC6-43F5-AEC2-C855D5A0ED87.jpg?v=1763164778&width=1100"
+            },
+            {
+                id: 2,
+                title: "Corteiz Black Short Jeans",
+                price: 89.99,
+                category: "Short",
+                image: "https://images.cuanto.app/?url=https://cuanto-products.nyc3.digitaloceanspaces.com/7631967f-a9a3-4552-9741-c94bcd58e739&w=1200&h=1200"
+            },
+            {
+                id: 3,
+                title: "1990s Levi’s Silver Tab Loose denim Pant Azul ",
+                price: 120.00,
+                category: "Pantalones",
+                image: "https://vintagato.com/cdn/shop/files/648F0A0D-3B70-4937-B2A2-F0695B3A3B28.jpg?v=1763076487&width=600"
+            },
+            {
+                id: 4,
+                title:"Character Blond Print Short Sleeve T-Shirt",
+                price: 18.50,
+                category: "Camisetas",
+                image: "https://img.fantaskycdn.com/81c8d474c850f0954a56dcedb3f788a0_1080x.jpeg"
+            },
+            {
+                id: 5,
+                title: "Flared Paint Jeans",
+                price: 55.00,
+                category: "Pantalones",
+                image: "https://images.cuanto.app/?url=https://cuanto-products.nyc3.digitaloceanspaces.com/4f3fe686-5820-4ebf-b88d-43d9a8fac515&w=1200&h=1200"
+            },
+            {
+                id: 6,
+                title: "Street limited singer print T-shirt",
+                price: 45.00,
+                category: "Camisetas",
+                image: "https://img.fantaskycdn.com/3dfb04b250ce85364c6b1f469dcee221_1080x.jpeg"
+            },
+            {
+                id: 7,
+                title: "ASICS GEL-NYC NEGRO/GRIS - CORDONES HOMBRE ",
+                price: 32.00,
+                category: "Zapatillas",
+                image: "https://www.courir.es/dw/image/v2/BCCL_PRD/on/demandware.static/-/Sites-master-catalog-courir/default/dw47881b2e/images/hi-res/001506186_101.jpg?sw=1000&sh=1000&sm=fit"
+            },
+            {
+                id: 8,
+                title: "NIKE SHOX TL BLACK",
+                price: 40.00,
+                category: "Zapatillas",
+                image: "https://www.lustpanama.com/cdn/shop/files/1EFBF9E7-0BDB-4AE2-ACA9-147723B56780_1_c1910542-665a-464d-a30e-e4bafbef1a9f.jpg?v=1743540796"
+            }
+        
+
+        ];
+
+        let cart = {}; 
+
+        // --- DOM ELEMENTS ---
+        const productGrid = document.getElementById('productGrid');
+        const searchInput = document.getElementById('searchInput');
+        const cartBar = document.getElementById('cartBar');
+        const cartCount = document.getElementById('cartCount');
+        const cartTotal = document.getElementById('cartTotal');
+        const modalTotal = document.getElementById('modalTotal');
+        const cartModal = document.getElementById('cartModal');
+        const cartContent = document.getElementById('cartContent');
+        const cartItemsContainer = document.getElementById('cartItemsContainer');
+        const emptyState = document.getElementById('emptyState');
+        const catButtons = document.querySelectorAll('.cat-btn');
+
+        // --- INIT ---
+        renderProducts(products);
+
+        // --- FUNCTIONS ---
+
+        function renderProducts(items) {
+            productGrid.innerHTML = '';
+            
+            if (items.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                items.forEach(product => {
+                    const card = document.createElement('div');
+                    card.className = 'product-card bg-white p-3 rounded-xl border border-gray-100 shadow-sm flex flex-col h-full';
+                    card.innerHTML = `
+                        <div class="relative w-full pb-[100%] overflow-hidden rounded-lg mb-3 bg-gray-100">
+                            <img src="${product.image}" alt="${product.title}" class="absolute inset-0 w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1 flex flex-col">
+                            <h3 class="font-medium text-sm text-gray-900 leading-snug mb-1 line-clamp-2">${product.title}</h3>
+                            <div class="mt-auto flex items-center justify-between pt-2">
+                                <span class="font-bold text-gray-900">$${product.price.toFixed(2)}</span>
+                                <button onclick="addToCart(${product.id})" class="bg-black text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-gray-800 transition shadow-md active:scale-95">
+                                    <i class="fas fa-plus text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    productGrid.appendChild(card);
+                });
+            }
+        }
+
+        function addToCart(id) {
+            if (cart[id]) {
+                cart[id]++;
+            } else {
+                cart[id] = 1;
+            }
+            updateCartUI();
+            showToast();
+        }
+
+        function removeFromCart(id) {
+            if (cart[id]) {
+                delete cart[id];
+                updateCartUI();
+                renderCartModalItems(); 
+            }
+        }
+
+        function changeQuantity(id, change) {
+            if (cart[id] !== undefined) {
+                cart[id] += change;
+                if (cart[id] <= 0) {
+                    delete cart[id];
+                }
+                updateCartUI();
+                renderCartModalItems();
+            }
+        }
+
+        function updateCartUI() {
+            let totalQty = 0;
+            let totalPrice = 0;
+
+            for (const [id, qty] of Object.entries(cart)) {
+                const product = products.find(p => p.id == id);
+                if (product) {
+                    totalQty += qty;
+                    totalPrice += qty * product.price;
+                }
+            }
+
+            cartCount.textContent = totalQty;
+            const formattedPrice = '$' + totalPrice.toFixed(2);
+            cartTotal.textContent = formattedPrice;
+            modalTotal.textContent = formattedPrice;
+
+            if (totalQty > 0) {
+                cartBar.classList.remove('translate-y-24');
+            } else {
+                cartBar.classList.add('translate-y-24');
+            }
+        }
+
+        function toggleCartModal(forceState) {
+            const isHidden = cartModal.classList.contains('hidden');
+            const shouldShow = forceState !== undefined ? forceState : isHidden;
+
+            if (shouldShow) {
+                renderCartModalItems();
+                cartModal.classList.remove('hidden');
+                setTimeout(() => {
+                    cartModal.classList.remove('opacity-0');
+                    cartContent.classList.remove('translate-y-full');
+                }, 10);
+                document.body.style.overflow = 'hidden'; 
+            } else {
+                cartModal.classList.add('opacity-0');
+                cartContent.classList.add('translate-y-full');
+                setTimeout(() => {
+                    cartModal.classList.add('hidden');
+                }, 300);
+                document.body.style.overflow = '';
+            }
+        }
+
+        function renderCartModalItems() {
+            cartItemsContainer.innerHTML = '';
+            const cartIds = Object.keys(cart);
+
+            if (cartIds.length === 0) {
+                cartItemsContainer.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-full text-gray-400 py-10">
+                         <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
+                            <i class="fas fa-shopping-bag text-2xl opacity-30"></i>
+                         </div>
+                        <p class="font-medium">Tu carrito está vacío</p>
+                    </div>
+                `;
+                return;
+            }
+
+            cartIds.forEach(id => {
+                const product = products.find(p => p.id == id);
+                const qty = cart[id];
+                if (!product) return;
+
+                const itemRow = document.createElement('div');
+                itemRow.className = 'flex items-center space-x-4 bg-white p-2 rounded-lg';
+                itemRow.innerHTML = `
+                    <div class="w-16 h-16 bg-gray-100 rounded-md overflow-hidden flex-shrink-0 border border-gray-100">
+                        <img src="${product.image}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="font-medium text-sm line-clamp-1">${product.title}</h4>
+                        <p class="text-gray-500 text-xs mb-2">$${product.price.toFixed(2)}</p>
+                        <div class="flex items-center space-x-3">
+                            <div class="flex items-center border border-gray-200 rounded-lg">
+                                <button onclick="changeQuantity(${id}, -1)" class="w-7 h-7 flex items-center justify-center text-gray-500 hover:text-black hover:bg-gray-50 rounded-l-lg transition">-</button>
+                                <span class="text-xs font-bold w-6 text-center">${qty}</span>
+                                <button onclick="changeQuantity(${id}, 1)" class="w-7 h-7 flex items-center justify-center text-gray-500 hover:text-black hover:bg-gray-50 rounded-r-lg transition">+</button>
+                            </div>
+                            <button onclick="removeFromCart(${id})" class="text-xs text-red-400 underline ml-auto">Eliminar</button>
+                        </div>
+                    </div>
+                    <div class="font-bold text-sm">
+                        $${(product.price * qty).toFixed(2)}
+                    </div>
+                `;
+                cartItemsContainer.appendChild(itemRow);
+            });
+        }
+
+        function checkout() {
+            const phoneNumber = "50764411829"; 
+            let message = "Hola shoopeeonline! Quiero comprar:%0A";
+            
+            for (const [id, qty] of Object.entries(cart)) {
+                const product = products.find(p => p.id == id);
+                if (product) {
+                    message += `- ${qty}x ${product.title} ($${(product.price * qty).toFixed(2)})%0A`;
+                }
+            }
+            
+            const total = cartTotal.textContent;
+            message += `%0ATotal: ${total}`;
+            
+            window.open(`https://wa.me/${phoneNumber}?text=${message}`, '_blank');
+        }
+
+        // --- EVENTS ---
+
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = products.filter(p => p.title.toLowerCase().includes(term));
+            renderProducts(filtered);
+        });
+
+        // Global function for buttons
+        window.filterCategory = function(category) {
+            catButtons.forEach(btn => {
+                if (btn.dataset.cat === category) {
+                    btn.classList.remove('bg-white', 'text-gray-600', 'border');
+                    btn.classList.add('bg-black', 'text-white');
+                } else {
+                    btn.classList.add('bg-white', 'text-gray-600', 'border');
+                    btn.classList.remove('bg-black', 'text-white');
+                }
+            });
+
+            if (category === 'all') {
+                renderProducts(products);
+            } else {
+                const filtered = products.filter(p => p.category === category);
+                renderProducts(filtered);
+            }
+        };
+
+        cartModal.addEventListener('click', (e) => {
+            if (e.target === cartModal) {
+                toggleCartModal(false);
+            }
+        });
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('opacity-0', '-translate-y-10');
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-10');
+            }, 2000);
+        }
+
+    </script>
+</body>
+</html>
